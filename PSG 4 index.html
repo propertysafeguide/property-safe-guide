@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Safe Guide - Horizontal Flip-Through Brochure</title>
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 0;
+            background-color: #f7f5f0;
+        }
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            color: #2c3e50;
+            background-color: #f7f5f0;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        /* Outer viewport wrapper that hides pages sitting off-screen */
+        .brochure-viewport {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+            background-color: #f7f5f0;
+        }
+
+        /* Flex container holding all pages side-by-side */
+        .brochure-track {
+            display: flex;
+            width: 300vw; /* 3 pages total width */
+            height: 100vh;
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Individual page styling */
+        .page {
+            width: 100vw;
+            height: 100vh;
+            padding: 20mm 25mm 15mm 25mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background-color: #f7f5f0;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        .header-banner {
+            background-color: #1b365d;
+            color: #ffffff;
+            padding: 20px;
+            text-align: center;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        .header-banner h1 {
+            margin: 0 0 8px 0;
+            font-size: 22pt;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .header-banner p {
+            margin: 0;
+            font-size: 12.5pt;
+            color: #ffffff;
+            font-weight: bold;
+            line-height: 1.4;
+        }
+        .page-indicator {
+            font-size: 9.5pt;
+            color: #2980b9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .intro-box {
+            background-color: #ffffff;
+            border-left: 5px solid #1b365d;
+            padding: 16px 18px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border-radius: 0 4px 4px 0;
+        }
+        .intro-box p {
+            margin: 0;
+            font-size: 11.5pt;
+            color: #34495e;
+            line-height: 1.6;
+        }
+        .subtitle-note {
+            font-size: 11pt;
+            font-weight: 600;
+            color: #2980b9;
+            text-align: center;
+            margin: 8px 0 15px 0;
+        }
+        h2 {
+            font-size: 14pt;
+            color: #1b365d;
+            border-bottom: 2px solid #d1d9e6;
+            padding-bottom: 5px;
+            margin-top: 5px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .step-card {
+            background-color: #ffffff;
+            border: 1px solid #e2ded8;
+            border-radius: 6px;
+            padding: 15px 18px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+        }
+        .step-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 12pt;
+            color: #1b365d;
+        }
+        .step-card ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+        .step-card li {
+            margin-bottom: 8px;
+            font-size: 10.5pt;
+            color: #4a5568;
+            line-height: 1.4;
+        }
+        .step-card li strong {
+            color: #2c3e50;
+        }
+        .sub-bullet-line {
+            display: block;
+            margin-top: 4px;
+            color: #4a5568;
+        }
+        .cta-box {
+            background-color: #1b365d;
+            color: #ffffff;
+            text-align: center;
+            padding: 20px;
+            margin-top: 10px;
+            border-radius: 6px;
+        }
+        .cta-box h3 {
+            margin: 0 0 8px 0;
+            font-size: 14pt;
+            color: #ffffff;
+        }
+        .cta-box p {
+            margin: 0 0 12px 0;
+            font-size: 10.5pt;
+            color: #d1d9e6;
+            line-height: 1.5;
+        }
+        .price-tag {
+            font-size: 15pt;
+            font-weight: bold;
+            color: #f1c40f;
+            margin-bottom: 12px;
+        }
+        .cta-button {
+            display: inline-block;
+            background-color: #2980b9;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 10px 24px;
+            font-size: 11pt;
+            font-weight: bold;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Navigation & Footer Layout */
+        .page-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 12px;
+            border-top: 1px solid #d1d9e6;
+        }
+        .footer-copyright {
+            font-size: 8.5pt;
+            color: #7f8c8d;
+            letter-spacing: 0.2px;
+        }
+        .nav-btn-group {
+            display: flex;
+            gap: 10px;
+        }
+        .nav-btn {
+            background-color: #1b365d;
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            font-size: 11.5pt;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .nav-btn:hover {
+            background-color: #2980b9;
+            transform: scale(1.02);
+        }
+        .nav-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="brochure-viewport">
+        <div class="brochure-track" id="brochureTrack">
+
+            <!-- ================= PAGE 1 ================= -->
+            <div class="page" id="page1">
+                <div>
+                    <div class="header-banner">
+                        <h1>Property Safe Guide</h1>
+                        <p>DIY Step-by Step Defense Against Texas Home Title Theft</p>
+                    </div>
+
+                    <div class="page-indicator">Page 1 of 3: Executive Overview & Protocol Intro</div>
+
+                    <div class="intro-box">
+                        <p><strong>Your home is likely your biggest asset.</strong> Right now, scammers can alter deeds or take out loans against your property in complete stealth—and standard title insurance won't stop them. The <strong>Property Safe Guide</strong> gives you a direct, proven system to lock down your Texas property records in minutes.</p>
+                    </div>
+
+                    <div class="subtitle-note">
+                        Removes the guesswork from county portals, giving you clear, reassuring steps you can follow at your own pace.
+                    </div>
+
+                    <h2>Why Traditional Protection Fails</h2>
+                    <div class="step-card">
+                        <h3>The Hidden Vulnerability of Real Estate Assets</h3>
+                        <ul>
+                            <li><strong>Silent Operations:</strong> Fraudsters target vacant lots, secondary residences, and primary homes expecting owners will not notice unauthorized filings for months.</li>
+                            <li><strong>Beyond Title Insurance:</strong> Standard insurance policies cover historical title defects at purchase, but offer zero protection against daily, ongoing modern deed forgery.</li>
+                            <li><strong>Total Empowerment:</strong> This manual eliminates expensive third-party monitoring subscriptions by placing direct authority back into your hands.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="page-footer">
+                    <div class="footer-copyright">&copy; 2026 Property Safe Guide. All Rights Reserved.</div>
+                    <div class="nav-btn-group">
+                        <button class="nav-btn" onclick="turnPage(2)">Next</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= PAGE 2 ================= -->
+            <div class="page" id="page2">
+                <div>
+                    <div class="page-indicator">Page 2 of 3: The Core 3-Step Protection Plan</div>
+
+                    <h2>The 3-Step Protection Protocol</h2>
+
+                    <div class="step-card">
+                        <h3>Step 1: Secure Your Direct-to-Source Access</h3>
+                        <ul>
+                            <li><strong>Bypass the Traps:</strong> Avoid expensive subscription services and misleading commercial marketing sites.</li>
+                            <li><strong>Official Portals:</strong> Connect directly to verified government <code>.gov</code> records to review your official county deed history anytime.</li>
+                            <li><strong>Quarterly Routine:</strong> Follow a simple 15-minute audit schedule to keep strict personal control over your property records.</li>
+                        </ul>
+                    </div>
+
+                    <div class="step-card">
+                        <h3>Step 2: Turn On Automated County Alerts</h3>
+                        <ul>
+                            <li><strong>Instant Notifications:</strong> Tap into our pre-verified directory of Texas county property fraud alert portals.</li>
+                            <li><strong>The Digital Handshake:</strong> Master setting up your text and email confirmation links so your monitoring systems activate successfully.</li>
+                            <li><strong>Address Synchronization:</strong> Safeguard your Central Appraisal District mailing address so bad actors cannot silently redirect official notices.</li>
+                        </ul>
+                    </div>
+
+                    <div class="step-card">
+                        <h3>Step 3: Know the Emergency Defense Protocol</h3>
+                        <ul>
+                            <li><strong>Immediate Financial Roadblocks:</strong> Freeze your credit bureaus instantly to block unauthorized equity theft.</li>
+                            <li><strong>The Owner's Affidavit:</strong> Execute formal legal notices under Texas Property Code § 5.0206.</li>
+                            <li><strong>Fee-Free Relief:</strong> Utilize Government Code § 51.9035 for court-ordered title clearing without expensive litigation.</li>
+                            <li>
+                                <strong>Protecting Vacant & Rural Properties:</strong> Unattended secondary homes, vacant lots, and rural acreage are prime targets for fraudulent 
+                                <span class="sub-bullet-line">deeds because owners rarely visit them. Special monitoring routines in the guide ensure these isolated assets receive the exact same ironclad defense.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="page-footer">
+                    <div class="footer-copyright">&copy; 2026 Property Safe Guide. All Rights Reserved.</div>
+                    <div class="nav-btn-group">
+                        <button class="nav-btn" onclick="turnPage(1)">Back</button>
+                        <button class="nav-btn" onclick="turnPage(3)">Next</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= PAGE 3 ================= -->
+            <div class="page" id="page3">
+                <div>
+                    <div class="page-indicator">Page 3 of 3: Peace of Mind & Instant Access</div>
+
+                    <h2>Securing Your Family's Future</h2>
+
+                    <div class="step-card">
+                        <h3>Absolute Confidence & Control</h3>
+                        <ul>
+                            <li><strong>Clear Guidance:</strong> Every procedure is broken down into plain English with zero complicated real estate jargon.</li>
+                            <li><strong>Complete Readiness:</strong> Includes printable checklists, record folders organization tips, and step-by-step emergency action worksheets.</li>
+                            <li><strong>Immediate Value:</strong> Arm your household with professional-grade security knowledge for a fraction of the cost of legal consultation.</li>
+                        </ul>
+                    </div>
+
+                    <div class="cta-box">
+                        <h3>Why This Is Essential For Your Peace of Mind</h3>
+                        <p>Relying on luck or hoping the county will catch a forged deed is a gamble you cannot afford to take. For less than the cost of a single service call, you gain total control, clear legal pathways, and absolute confidence that your home remains yours.</p>
+                        <div class="price-tag">Instant Digital Download — $27.00</div>
+                        <a href="#" class="cta-button">Buy Now & Secure Your Property</a>
+                    </div>
+                </div>
+
+                <div class="page-footer">
+                    <div class="footer-copyright">&copy; 2026 Property Safe Guide. All Rights Reserved.</div>
+                    <div class="nav-btn-group">
+                        <button class="nav-btn" onclick="turnPage(2)">Back</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function turnPage(pageNumber) {
+            const track = document.getElementById('brochureTrack');
+            const offset = (pageNumber - 1) * -100;
+            track.style.transform = `translateX(${offset}vw)`;
+        }
+    </script>
+
+</body>
+</html>
